@@ -11,7 +11,22 @@ add_library(sqlite3
 )
 
 target_include_directories(sqlite3
-    PUBLIC external/sqlite
+    PUBLIC
+        external/sqlite
+)
+
+add_library(SqliteNotesCore
+    Database.cpp
+)
+
+target_include_directories(SqliteNotesCore
+    PUBLIC
+        include
+)
+
+target_link_libraries(SqliteNotesCore
+    PUBLIC
+        sqlite3
 )
 
 add_executable(SqliteNotesApp
@@ -19,5 +34,6 @@ add_executable(SqliteNotesApp
 )
 
 target_link_libraries(SqliteNotesApp
-    PRIVATE sqlite3
+    PRIVATE
+        SqliteNotesCore
 )
