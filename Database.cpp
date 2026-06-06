@@ -40,5 +40,37 @@ bool Database::isOpen() const
     return opened;
 }
 
+bool Database::addNote(const std::string& text)
+{
+    if (!opened)
+    {
+        return false;
+    }
+
+    const char* sql = "INSERT INTO notes(text) VALUES (?);";
+
+    sqlite3_stmt* statement = nullptr;
+
+    const int prepareResult = sqlite3_prepare_v2(database , sql , -1 , &statement , nullptr);
+
+    if (prepareResult != SQLITE_OK)
+    {
+        return false;
+    }
+
+    const int bindResult = sqlite3_bind_text(statement , 1 , text.c_str() , -1 , SQLITE_TRANSIENT);
+
+    if (bindResult != SQLITE_OK)
+    {
+        sqlite3_finalize(statement);
+        return false;
+    }
+
+    const int stepResult = sqlite3_step(statement);
+
+    sqlite3_finalize(statement);
+
+    return stepResult == SQLITE_DONE;
+}
 
 

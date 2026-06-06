@@ -15,6 +15,7 @@ public:
 
     bool execute(const std::string& sql);
     bool isOpen() const;
+    bool addNote(const std::string& text);
 
 private:
     sqlite3* database{};
