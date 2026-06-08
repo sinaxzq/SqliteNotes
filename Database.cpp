@@ -73,4 +73,42 @@ bool Database::addNote(const std::string& text)
     return stepResult == SQLITE_DONE;
 }
 
+std::vector<Note> Database::listNotes() const
+{
+    std::vector<Note> notes;
 
+    if (!opened)
+    {
+        return notes;
+    }
+
+    const char* sql = "SELECT id, text FROM notes ORDER BY id;";
+
+    sqlite3_stmt* statement = nullptr;
+
+    const int prepareResult = sqlite3_prepare_v2(database , sql , -1 , &statement , nullptr);
+
+    if (prepareResult != SQLITE_OK)
+    {
+        return notes;
+    }
+
+    while (sqlite3_step(statement) == SQLITE_ROW)
+    {
+        Note note;
+        note.id = sqlite3_column_int(statement , 0);
+
+        const unsigned char* text = sqlite3_column_text(statement , 1);
+
+        if (text != nullptr)
+        {
+            note.text = reinterpret_cast<const char*>(text);
+        }
+
+        notes.push_back(note);
+    }
+
+    sqlite3_finalize(statement);
+
+    return notes;
+}
