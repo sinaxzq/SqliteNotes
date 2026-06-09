@@ -10,6 +10,7 @@ namespace
         std::cout << "  SqliteNotesApp init\n";
         std::cout << "  SqliteNotesApp add <text>\n";
         std::cout << "  SqliteNotesApp list\n";
+        std::cout << "  SqliteNotesApp delete <id>\n";
     }
 
     bool ensureSchema(Database& database)
@@ -86,6 +87,37 @@ int main(int argc , char* argv[])
         printNotes(notes);
         return 0;
     }
+
+    if (command == "delete")
+    {
+        if (argc < 3)
+        {
+            std::cout << "Missing note id\n";
+            return 1;
+        }
+
+        int id = 0;
+
+        try
+        {
+            id = std::stoi(argv[2]);
+        }
+        catch (...)
+        {
+            std::cout << "Invalid note id\n";
+            return 1;
+        }
+
+        if (!database.deleteNote(id))
+        {
+            std::cout << "Could not delete note\n";
+            return 1;
+        }
+
+        std::cout << "Note deleted\n";
+        return 0;
+    }
+
     std::cout << "Unknown command\n";
     printUsage();
 	return 1;

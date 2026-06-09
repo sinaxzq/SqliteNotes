@@ -24,7 +24,7 @@ public:
     bool addNote(const std::string& text);
     
     std::vector<Note> listNotes() const;
-
+    bool deleteNote(int id);
 private:
     sqlite3* database{};
     bool opened{};

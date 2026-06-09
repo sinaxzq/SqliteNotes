@@ -112,3 +112,36 @@ std::vector<Note> Database::listNotes() const
 
     return notes;
 }
+
+bool Database::deleteNote(int id)
+{
+    if (!opened)
+    {
+        return false;
+    }
+    
+    const char* sql = "DELETE FROM notes WHERE id = ?;";
+    
+    sqlite3_stmt* statement = nullptr;
+
+    const int prepareResult = sqlite3_prepare_v2(database , sql , -1 , &statement , nullptr);
+
+    if (prepareResult != SQLITE_OK)
+    {
+        return false;
+    }
+
+    const int bindResult = sqlite3_bind_int(statement , 1 , id);
+    
+    if (bindResult != SQLITE_OK)
+    {
+        sqlite3_finalize(statement);
+        return false;
+    }
+
+    const int stepResult = sqlite3_step(statement);
+
+    sqlite3_finalize(statement);
+
+    return stepResult == SQLITE_DONE;
+}
