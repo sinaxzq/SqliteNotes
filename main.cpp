@@ -11,6 +11,7 @@ namespace
         std::cout << "  SqliteNotesApp add <text>\n";
         std::cout << "  SqliteNotesApp list\n";
         std::cout << "  SqliteNotesApp delete <id>\n";
+        std::cout << "  SqliteNotesApp update <id> <text>\n";
     }
 
     bool ensureSchema(Database& database)
@@ -35,7 +36,7 @@ int main(int argc , char* argv[])
 {
     if (argc < 2)
     {
-        printUsage;
+        printUsage();
         return 1;
     }
 
@@ -115,6 +116,38 @@ int main(int argc , char* argv[])
         }
 
         std::cout << "Note deleted\n";
+        return 0;
+    }
+
+    if (command == "update")
+    {
+        if (argc < 4)
+        {
+            std::cout << "Usage: SqliteNotesApp update <id> <text>\n";
+            return 1;
+        }
+
+        int id{};
+        
+        try
+        {
+             id = std::stoi(argv[2]);
+        }
+        catch (...)
+        {
+            std::cout << "Invalid note id\n";
+            return 1;
+        }
+
+        const std::string text = argv[3];
+
+        if (!database.updateNote(id , text))
+        {
+            std::cout << "Could not update note\n";
+            return 1;
+        }
+        
+        std::cout << "Note updated\n";
         return 0;
     }
 

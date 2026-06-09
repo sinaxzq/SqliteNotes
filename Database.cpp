@@ -141,7 +141,62 @@ bool Database::deleteNote(int id)
 
     const int stepResult = sqlite3_step(statement);
 
+    if (stepResult != SQLITE_DONE)
+    {
+        sqlite3_finalize(statement);
+        return false;
+    }
+
+    const int changedRows = sqlite3_changes(database);
+
     sqlite3_finalize(statement);
 
-    return stepResult == SQLITE_DONE;
+    return changedRows > 0;
+}
+
+bool Database::updateNote(int id , const std::string& text)
+{
+    if (!opened)
+    {
+        return false;
+    }
+    
+    const char* sql = "UPDATE notes SET text = ? WHERE id = ?;";
+
+    sqlite3_stmt* statement = nullptr;
+
+    const int prepareResult = sqlite3_prepare_v2(database , sql , -1 , &statement , nullptr);
+    
+    if (prepareResult!=SQLITE_OK)
+    {
+        return false;
+    }
+
+    const int bindTextResult = sqlite3_bind_text(statement , 1 , text.c_str() , -1 , SQLITE_TRANSIENT);
+
+    if (bindTextResult != SQLITE_OK)
+    {
+        return false;
+    }
+
+    const int bindIdResult = sqlite3_bind_int(statement , 2 , id);
+
+    if (bindIdResult != SQLITE_OK)
+    {
+        return false;
+    }
+
+    const int stepResult = sqlite3_step(statement);
+
+    if (stepResult != SQLITE_DONE)
+    {
+        sqlite3_finalize(statement);
+        return false;
+    }
+
+    const int changedRows = sqlite3_changes(database);
+
+    sqlite3_finalize(statement);
+
+    return changedRows > 0;
 }
