@@ -37,3 +37,16 @@ target_link_libraries(SqliteNotesApp
     PRIVATE
         SqliteNotesCore
 )
+
+enable_testing()
+
+add_executable(SqliteNotesTests
+    tests/DatabaseTests.cpp
+)
+
+target_link_libraries(SqliteNotesTests
+    PRIVATE
+        SqliteNotesCore
+)
+
+add_test(NAME SqliteNotesTests COMMAND SqliteNotesTests)
