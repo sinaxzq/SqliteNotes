@@ -17,6 +17,7 @@ target_include_directories(sqlite3
 
 add_library(SqliteNotesCore
     Database.cpp
+    NoteRepository.cpp
 )
 
 target_include_directories(SqliteNotesCore

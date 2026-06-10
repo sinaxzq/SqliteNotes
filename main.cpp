@@ -1,6 +1,9 @@
-#include "sqlite3.h"
-#include <Database.h>
+#include "Database.h"
+#include "NoteRepository.h"
+
 #include <iostream>
+#include <string>
+#include <vector>
 
 namespace
 {
@@ -14,15 +17,6 @@ namespace
         std::cout << "  SqliteNotesApp update <id> <text>\n";
     }
 
-    bool ensureSchema(Database& database)
-    {
-        return database.execute(
-            "CREATE TABLE IF NOT EXISTS notes ("
-            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "text TEXT NOT NULL"
-        ");");
-    }
-
     void printNotes(const std::vector<Note>& notes)
     {
         for (const Note& note : notes)
@@ -30,7 +24,7 @@ namespace
             std::cout << note.id << " | " << note.text << "\n";
         }
     }
-}
+} // namespace
 
 int main(int argc , char* argv[])
 {
@@ -50,7 +44,9 @@ int main(int argc , char* argv[])
         return 1;
     }
 
-    if (!ensureSchema(database))
+    NoteRepository notes(database);
+
+    if (!notes.initializeSchema())
     {
         std::cout << "Could not initialize database schema\n";
         return 1;
@@ -72,7 +68,7 @@ int main(int argc , char* argv[])
 
         const std::string text = argv[2];
 
-        if (!database.addNote(text))
+        if (!notes.add(text))
         {
             std::cout << "Could not add note\n";
             return 1;
@@ -84,8 +80,7 @@ int main(int argc , char* argv[])
 
     if (command == "list")
     {
-        const std::vector<Note> notes = database.listNotes();
-        printNotes(notes);
+        printNotes(notes.list());
         return 0;
     }
 
@@ -109,7 +104,7 @@ int main(int argc , char* argv[])
             return 1;
         }
 
-        if (!database.deleteNote(id))
+        if (!notes.remove(id))
         {
             std::cout << "Could not delete note\n";
             return 1;
@@ -127,11 +122,11 @@ int main(int argc , char* argv[])
             return 1;
         }
 
-        int id{};
-        
+        int id = 0;
+
         try
         {
-             id = std::stoi(argv[2]);
+            id = std::stoi(argv[2]);
         }
         catch (...)
         {
@@ -141,17 +136,17 @@ int main(int argc , char* argv[])
 
         const std::string text = argv[3];
 
-        if (!database.updateNote(id , text))
+        if (!notes.update(id , text))
         {
             std::cout << "Could not update note\n";
             return 1;
         }
-        
+
         std::cout << "Note updated\n";
         return 0;
     }
 
     std::cout << "Unknown command\n";
     printUsage();
-	return 1;
+    return 1;
 }

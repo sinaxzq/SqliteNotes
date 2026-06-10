@@ -1,94 +1,109 @@
 #include "Database.h"
+#include "NoteRepository.h"
 
 #include <cassert>
-#include <string>
 #include <vector>
 
 namespace
 {
-    bool ensureSchema(Database& database)
+    void testAddAndList()
     {
-        return database.execute(
-            "CREATE TABLE IF NOT EXISTS notes ("
-            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "text TEXT NOT NULL"
-        ");");
+        Database database(":memory:");
+
+        assert(database.isOpen());
+
+        NoteRepository notes(database);
+
+        assert(notes.initializeSchema());
+
+        assert(notes.add("first"));
+        assert(notes.add("second"));
+
+        const std::vector<Note> savedNotes = notes.list();
+
+        assert(savedNotes.size() == 2);
+        assert(savedNotes[0].text == "first");
+        assert(savedNotes[1].text == "second");
     }
-}
 
-void testAddAndList()
-{
-    Database database(":memory:");
+    void testUpdateExistingNote()
+    {
+        Database database(":memory:");
 
-    assert(database.isOpen());
-    assert(ensureSchema(database));
+        assert(database.isOpen());
 
-    assert(database.addNote("first"));
-    assert(database.addNote("second"));
+        NoteRepository notes(database);
 
-    const std::vector<Note> notes = database.listNotes();
+        assert(notes.initializeSchema());;
 
-    assert(notes.size() == 2);
-    assert(notes[0].text == "first");
-    assert(notes[1].text == "second");
-}
+        assert(notes.add("old"));
 
-void testUpdateExistingNote()
-{
-    Database database(":memory:");
+        const std::vector<Note> notesBeforeUpdate = notes.list();
+        assert(notesBeforeUpdate.size() == 1);
 
-    assert(database.isOpen());
-    assert(ensureSchema(database));
+        const int idToUpdate = notesBeforeUpdate[0].id;
 
-    assert(database.addNote("Test note"));
+        assert(notes.update(idToUpdate , "new"));
 
-    assert(database.updateNote(1 , "New note"));
+        const std::vector<Note> notesAfterUpdate = notes.list();
 
-    assert(database.listNotes()[0].text == "New note");   
-}
+        assert(notesAfterUpdate.size() == 1);
+        assert(notesAfterUpdate[0].id == idToUpdate);
+        assert(notesAfterUpdate[0].text == "new");
+    }
 
-void testDeleteExistingNote()
-{
-    Database database(":memory:");
+    void testDeleteExistingNote()
+    {
+        Database database(":memory:");
 
-    assert(database.isOpen());
-    assert(ensureSchema(database));
+        assert(database.isOpen());
 
-    assert(database.addNote("Test note 1"));
-    assert(database.addNote("Test note 2"));
+        NoteRepository notes(database);
 
-    const std::vector<Note> notesBeforeDelete = database.listNotes();
-    assert(notesBeforeDelete.size() == 2);
+        assert(notes.initializeSchema());
 
-    const int idToDelete = notesBeforeDelete[0].id;
+        assert(notes.add("Test note 1"));
+        assert(notes.add("Test note 2"));
 
-    assert(database.deleteNote(idToDelete));
+        const std::vector<Note> notesBeforeDelete = notes.list();
+        assert(notesBeforeDelete.size() == 2);
 
-    const std::vector<Note> notesAfterDelete = database.listNotes();
+        const int idToDelete = notesBeforeDelete[0].id;
 
-    assert(notesAfterDelete.size() == 1);
-    assert(notesAfterDelete[0].text == "Test note 2");
-}
+        assert(notes.remove(idToDelete));
 
-void testUpdateMissingNoteFails()
-{
-    Database database(":memory:");
+        const std::vector<Note> notesAfterDelete = notes.list();
 
-    assert(database.isOpen());
-    assert(ensureSchema(database));
+        assert(notesAfterDelete.size() == 1);
+        assert(notesAfterDelete[0].text == "Test note 2");
+    }
 
-    assert(!database.updateNote(999 , "ghost"));
-}
+    void testUpdateMissingNoteFails()
+    {
+        Database database(":memory:");
 
-void testDeleteMissingNoteFails()
-{
-    Database database(":memory:");
+        assert(database.isOpen());
 
-    assert(database.isOpen());
-    assert(ensureSchema(database));
+        NoteRepository notes(database);
 
-    assert(!database.deleteNote(999));
-}
+        assert(notes.initializeSchema());
+
+        assert(!notes.update(999 , "ghost"));
+    }
+
+    void testDeleteMissingNoteFails()
+    {
+        Database database(":memory:");
+
+        assert(database.isOpen());
+
+        NoteRepository notes(database);
+
+        assert(notes.initializeSchema());
+
+        assert(!notes.remove(999));
+    }
+} // namespace
 
 int main()
 {
